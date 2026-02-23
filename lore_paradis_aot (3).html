@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Les Chroniques de Paradis — Lore AoT RP</title>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=Cinzel:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --parchment: #f2e8c9;
+    --parchment-dark: #d4c49a;
+    --ink: #1a0e00;
+    --ink-fade: #3a2a10;
+    --red: #7a1a0a;
+    --red-bright: #a02010;
+    --gold: #8b6914;
+    --gold-bright: #c49a28;
+    --brown: #4a2e0a;
+    --shadow: rgba(10,5,0,0.7);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+
+  body {
+    background: #0d0800;
+    color: var(--ink);
+    font-family: 'IM Fell English', serif;
+    overflow-x: hidden;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='3' fill='%238b6914'/%3E%3C/svg%3E") 10 10, auto;
+  }
+
+  #dust-canvas {
+    position:fixed; top:0; left:0;
+    width:100%; height:100%;
+    pointer-events:none; z-index:0;
+  }
+
+  /* OUTER FRAME — dark wood */
+  .outer-frame {
+    position: relative;
+    max-width: 960px;
+    margin: 0 auto;
+    z-index: 2;
+  }
+
+  /* PARCHMENT BODY */
+  .parchment-body {
+    background:
+      radial-gradient(ellipse 30% 8% at 15% 12%, rgba(60,30,5,0.25) 0%, transparent 100%),
+      radial-gradient(ellipse 20% 6% at 85% 8%, rgba(50,20,3,0.2) 0%, transparent 100%),
+      radial-gradient(ellipse 25% 5% at 70% 92%, rgba(60,25,5,0.22) 0%, transparent 100%),
+      radial-gradient(ellipse 15% 10% at 5% 55%, rgba(40,18,3,0.18) 0%, transparent 100%),
+      radial-gradient(ellipse 120% 10% at 50% 0%, rgba(100,60,10,0.5) 0%, transparent 100%),
+      radial-gradient(ellipse 120% 10% at 50% 100%, rgba(80,40,5,0.6) 0%, transparent 100%),
+      radial-gradient(ellipse 5% 100% at 0% 50%, rgba(80,40,5,0.45) 0%, transparent 100%),
+      radial-gradient(ellipse 5% 100% at 100% 50%, rgba(80,40,5,0.45) 0%, transparent 100%),
+      linear-gradient(160deg, #ede3c0 0%, #e5d8aa 15%, #ede0b8 30%, #e0d0a0 50%, #e8dab0 70%, #dfd0a0 85%, #e8ddb5 100%);
+    min-height: 100vh;
+    padding: 0 0 4rem;
+    position: relative;
+    box-shadow:
+      0 0 80px rgba(0,0,0,0.9),
+      inset 0 0 60px rgba(80,40,5,0.25),
+      inset 0 0 120px rgba(100,60,10,0.1);
+  }
+
+  /* Grain texture overlay */
+  .parchment-body::before {
+    content:''; position:absolute; inset:0;
+    background-image:
+      url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+    opacity: 0.4; pointer-events:none; z-index:0;
+    mix-blend-mode: multiply;
+  }
+
+  /* HERO / TOP SEAL */
+  .hero {
+    position: relative; z-index:1;
+    text-align: center;
+    padding: 3rem 3rem 2rem;
+    border-bottom: 2px solid var(--gold);
+  }
+
+  .hero::before {
+    content:'';
+    position:absolute; top:0; left:0; right:0; bottom:0;
+    background: linear-gradient(180deg, rgba(100,50,5,0.12) 0%, transparent 60%);
+    pointer-events:none;
+  }
+
+  .hero-rune-top {
+    font-family:'IM Fell English',serif;
+    font-style:italic;
+    font-size:0.7rem; letter-spacing:10px;
+    color:var(--gold); opacity:0.6;
+    margin-bottom:0.5rem;
+    text-transform:uppercase;
+  }
+
+  .hero-ornament {
+    font-size:2rem; color:var(--gold);
+    display:block; margin:0.5rem 0;
+    opacity:0; animation:fadeIn 1s 0.3s forwards;
+    text-shadow: 0 0 20px rgba(139,105,20,0.5);
+  }
+
+  .hero-title-main {
+    font-family:'UnifrakturMaguntia',cursive;
+    font-size:clamp(2.5rem,8vw,7rem);
+    color:var(--ink);
+    line-height:1;
+    text-shadow: 2px 3px 6px rgba(10,5,0,0.3), 0 0 40px rgba(139,105,20,0.15);
+    opacity:0; animation:fadeUp 1.2s 0.5s forwards;
+    letter-spacing:2px;
+  }
+
+  .hero-title-sub {
+    font-family:'UnifrakturMaguntia',cursive;
+    font-size:clamp(1.2rem,3vw,2.5rem);
+    color:var(--red);
+    text-shadow: 1px 2px 4px rgba(10,5,0,0.3);
+    opacity:0; animation:fadeUp 1s 0.9s forwards;
+    margin-top:0.3rem;
+  }
+
+  .hero-divider {
+    display:flex; align-items:center; justify-content:center;
+    gap:1rem; margin:1.5rem 0;
+    opacity:0; animation:fadeIn 1s 1.2s forwards;
+  }
+  .hero-divider::before, .hero-divider::after {
+    content:''; flex:1; max-width:200px; height:1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .hero-divider span { color:var(--gold); font-size:1.2rem; }
+
+  .hero-subtitle {
+    font-style:italic; font-size:1rem;
+    color:var(--ink-fade); letter-spacing:2px;
+    opacity:0; animation:fadeIn 1s 1.4s forwards;
+  }
+  .hero-scribe {
+    font-family:'Cinzel',serif; font-size:0.62rem;
+    letter-spacing:3px; color:var(--red); opacity:0;
+    margin-top:0.8rem; font-style:italic;
+    animation:fadeIn 1s 1.7s forwards;
+  }
+  .hero-scribe span { color:var(--red); font-style:normal; font-weight:600; }
+
+  /* WAX SEAL */
+  .wax-seal {
+    display:block; width:70px; height:70px;
+    background:radial-gradient(circle at 38% 35%, #9b2010, #5a0a04);
+    border-radius:50%;
+    box-shadow:3px 5px 15px rgba(10,5,0,0.5), inset 0 0 15px rgba(0,0,0,0.4);
+    margin:0.8rem auto 0;
+    font-family:'UnifrakturMaguntia',cursive;
+    font-size:1.8rem; color:rgba(255,200,120,0.5);
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+  }
+  .wax-seal::before {
+    content:''; position:absolute; inset:5px;
+    border-radius:50%;
+    border:1px solid rgba(255,180,80,0.2);
+  }
+
+  /* INK STAINS scattered on parchment */
+  .stain {
+    position:absolute; pointer-events:none; z-index:0;
+    border-radius:50%; background:rgba(10,5,0,0.045);
+    filter:blur(8px);
+  }
+
+  /* CONTENT */
+  .content { padding: 0 4rem; position:relative; z-index:1; }
+
+  /* CHAPTER */
+  .chapter {
+    margin: 3rem 0;
+    opacity:0; transform:translateY(15px);
+    transition: opacity 0.9s ease, transform 0.9s ease;
+  }
+  .chapter.visible { opacity:1; transform:translateY(0); }
+
+  .chapter-header {
+    display:flex; align-items:center; gap:1.5rem;
+    margin-bottom:1.5rem;
+  }
+
+  .chapter-num {
+    font-family:'UnifrakturMaguntia',cursive;
+    font-size:3.5rem; color:var(--red);
+    line-height:1; min-width:60px; text-align:center;
+    text-shadow: 1px 2px 4px rgba(10,5,0,0.2);
+    opacity:0.8;
+  }
+
+  .chapter-title-wrap { flex:1; }
+  .chapter-label {
+    font-family:'Cinzel',serif; font-size:0.55rem;
+    letter-spacing:5px; color:var(--gold);
+    text-transform:uppercase; display:block; margin-bottom:0.2rem;
+  }
+  .chapter-title {
+    font-family:'Cinzel',serif; font-size:clamp(1rem,2.5vw,1.6rem);
+    font-weight:900; color:var(--ink);
+    border-bottom:1px solid var(--parchment-dark);
+    padding-bottom:0.5rem;
+  }
+  .chapter-title span { color:var(--red); }
+
+  /* DROP CAP */
+  .drop-cap::first-letter {
+    font-family:'UnifrakturMaguntia',cursive;
+    font-size:4.5rem; float:left;
+    line-height:0.75; margin:0.1em 0.1em 0 0;
+    color:var(--red);
+    text-shadow: 2px 3px 6px rgba(10,5,0,0.25);
+  }
+
+  .chapter-text {
+    font-size:1.05rem; line-height:2;
+    color:var(--ink-fade);
+    text-align:justify;
+    margin-bottom:1.2rem;
+  }
+  .chapter-text strong { color:var(--ink); font-weight:normal; font-style:italic; }
+  .chapter-text .name { color:var(--red); font-style:italic; }
+  .chapter-text .myth { color:var(--gold); font-style:italic; }
+
+  /* SIDEBAR PULL QUOTES */
+  .pull-quote {
+    float:right; width:220px; margin:0 0 1.5rem 2rem;
+    padding:1.2rem 1.5rem;
+    border:1px solid var(--gold);
+    border-left:4px solid var(--red);
+    background:rgba(139,105,20,0.06);
+    position:relative;
+  }
+  .pull-quote::before {
+    content:'❝';
+    position:absolute; top:-0.8rem; left:0.8rem;
+    font-size:2rem; color:var(--gold); opacity:0.4;
+    line-height:1;
+  }
+  .pull-quote p {
+    font-style:italic; font-size:0.9rem;
+    color:var(--ink); line-height:1.7;
+    text-align:center;
+  }
+  .pull-quote cite {
+    display:block; text-align:right;
+    font-family:'Cinzel',serif; font-size:0.5rem;
+    letter-spacing:2px; color:var(--gold);
+    text-transform:uppercase; margin-top:0.5rem;
+  }
+
+  /* TIMELINE */
+  .timeline {
+    margin:2rem 0;
+    border-left:2px solid var(--gold);
+    padding-left:2rem;
+  }
+  .timeline-item {
+    position:relative; margin-bottom:2rem;
+  }
+  .timeline-item::before {
+    content:''; position:absolute;
+    left:-2.4rem; top:0.4rem;
+    width:10px; height:10px;
+    border:2px solid var(--gold);
+    background:var(--parchment);
+    transform:rotate(45deg);
+  }
+  .timeline-era {
+    font-family:'Cinzel',serif; font-size:0.6rem;
+    letter-spacing:3px; color:var(--gold);
+    text-transform:uppercase; display:block; margin-bottom:0.3rem;
+  }
+  .timeline-title {
+    font-family:'Cinzel',serif; font-size:0.95rem;
+    font-weight:900; color:var(--red); margin-bottom:0.4rem;
+  }
+  .timeline-desc {
+    font-size:0.95rem; line-height:1.8; color:var(--ink-fade);
+  }
+
+  /* SEAL / DIVIDER */
+  .seal-divider {
+    text-align:center; margin:2.5rem 0;
+    display:flex; align-items:center; gap:1.5rem;
+  }
+  .seal-divider::before, .seal-divider::after {
+    content:''; flex:1; height:1px;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  }
+  .seal-divider span {
+    font-family:'UnifrakturMaguntia',cursive;
+    font-size:1.8rem; color:var(--gold); opacity:0.5;
+  }
+
+  /* SCROLL BOTTOM ORNAMENT */
+  .scroll-bottom {
+    text-align:center; padding:2rem 3rem;
+    border-top:2px solid var(--gold);
+    position:relative; z-index:1;
+  }
+  .scroll-bottom-text {
+    font-family:'Cinzel',serif; font-size:0.55rem;
+    letter-spacing:5px; color:var(--gold);
+    text-transform:uppercase; opacity:0.6;
+    display:block; margin-bottom:0.5rem;
+  }
+  .scroll-seal {
+    font-family:'UnifrakturMaguntia',cursive;
+    font-size:1.5rem; color:var(--red); opacity:0.5;
+  }
+
+  /* WORN EDGES SVG */
+  .edge-top, .edge-bottom {
+    position:relative; z-index:2;
+    width:100%;
+    display:block;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  /* clearfix */
+  .chapter-text-wrap::after { content:''; display:table; clear:both; }
+
+  @media(max-width:768px){
+    .content{padding:0 1.5rem;}
+    .pull-quote{float:none;width:auto;margin:1rem 0;}
+    .hero{padding:2rem 1.5rem 1.5rem;}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="dust-canvas"></canvas>
+
+<div class="outer-frame">
+<div class="parchment-body">
+
+  <!-- TOP WORN EDGE SVG -->
+  <svg class="edge-top" viewBox="0 0 960 40" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="height:40px;margin-bottom:-2px;">
+    <path d="M0,40 C80,28 160,38 240,30 C320,22 400,35 480,28 C560,20 640,33 720,26 C800,18 880,32 960,24 L960,0 L0,0 Z" fill="#0d0800"/>
+  </svg>
+
+  <!-- INK STAINS -->
+  <div class="stain" style="width:120px;height:80px;top:8%;left:3%;transform:rotate(-15deg);"></div>
+  <div class="stain" style="width:60px;height:40px;top:22%;right:5%;transform:rotate(20deg);"></div>
+  <div class="stain" style="width:90px;height:60px;top:55%;left:2%;transform:rotate(8deg);"></div>
+  <div class="stain" style="width:50px;height:35px;top:70%;right:3%;transform:rotate(-10deg);"></div>
+  <div class="stain" style="width:80px;height:50px;top:88%;left:6%;transform:rotate(5deg);"></div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <p class="hero-rune-top">✦ Codex Paradisiaca · Anno Domini Ignotus ✦</p>
+    <span class="hero-ornament">⚜</span>
+    <h1 class="hero-title-main">Les Chroniques</h1>
+    <h2 class="hero-title-sub">de Paradis</h2>
+    <div class="hero-divider"><span>✦</span></div>
+    <p class="hero-subtitle">Mémoire des Temps Anciens · Écrits par les Premiers Chroniqueurs du Royaume</p>
+    <p class="hero-scribe">— Copié & enluminé par <span>Manatsu</span>, Scribe du Corps d'Exploration —</p>
+    <div class="wax-seal" style="margin-top:1.2rem;">⚜</div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- PRÉAMBULE -->
+    <div class="chapter">
+      <div class="chapter-header">
+        <div class="chapter-num">I</div>
+        <div class="chapter-title-wrap">
+          <span class="chapter-label">Préambule</span>
+          <h3 class="chapter-title">Né <span>dans les Murs</span></h3>
+        </div>
+      </div>
+      <div class="chapter-text-wrap">
+        <p class="chapter-text drop-cap">Je suis né à <span class="name">Shiganshina</span>. Dans une ruelle qui n'avait pas de nom, dans une maison qui tenait debout par habitude. Mon père travaillait les champs, ma mère raccommodait des habits pour les familles du quartier marchand. On n'était pas les plus pauvres. Mais on était loin d'être riches. Et à Shiganshina, la différence entre les deux n'était souvent qu'une mauvaise saison.</p>
+        <p class="chapter-text">Les murs nous protégeaient des titans. Personne ne le niait. Mais les murs ne nous protégeaient pas de la faim. Ni des hommes.</p>
+      </div>
+    </div>
+
+    <div class="seal-divider"><span>⚜</span></div>
+
+    <!-- SHIGANSHINA -->
+    <div class="chapter">
+      <div class="chapter-header">
+        <div class="chapter-num">II</div>
+        <div class="chapter-title-wrap">
+          <span class="chapter-label">La Vie dans le District</span>
+          <h3 class="chapter-title">Shiganshina — <span>La Ville du Bas</span></h3>
+        </div>
+      </div>
+      <div class="chapter-text-wrap">
+        <div class="pull-quote">
+          <p>« À Shiganshina on apprend deux choses avant de savoir lire : baisser la tête et ne pas poser de questions. »</p>
+          <cite>— Proverbe du district extérieur</cite>
+        </div>
+        <p class="chapter-text drop-cap"><span class="name">Shiganshina</span> c'est le district collé au Mur Maria, tout au sud. C'est là que vivent les gens qui n'ont pas les moyens d'aller vivre plus à l'intérieur. Les familles d'ouvriers, les paysans qui ont tout perdu, ceux qu'on n'a pas voulu ailleurs. La ville est divisée en deux par le mur intérieur du district — d'un côté les marchands, les artisans qui s'en sortent. De l'autre côté, les ruelles où on s'entasse à plusieurs familles dans la même bâtisse.</p>
+        <p class="chapter-text">Le matin ça sent le feu de bois et la boue. Les enfants courent pieds nus sur les pavés disjoints. Les femmes font la queue aux puits parce que les maisons du quartier bas n'ont pas l'eau courante. Les hommes partent travailler avant l'aube et rentrent après la nuit. Et tout le monde fait semblant que c'est normal. Que c'est comme ça depuis toujours. Que ça changera jamais.</p>
+        <p class="chapter-text">Le soir, si tu traînes trop dehors, tu croises des soldats de la <span class="name">Garnison</span> qui patrouillent. Parfois ils passent sans te regarder. Parfois ils s'arrêtent. Et là tu pries pour qu'ils soient de bonne humeur.</p>
+      </div>
+    </div>
+
+    <div class="seal-divider"><span>⚜</span></div>
+
+    <!-- PAUVRETÉ -->
+    <div class="chapter">
+      <div class="chapter-header">
+        <div class="chapter-num">III</div>
+        <div class="chapter-title-wrap">
+          <span class="chapter-label">Le Quotidien</span>
+          <h3 class="chapter-title">La <span>Faim & la Honte</span></h3>
+        </div>
+      </div>
+      <div class="chapter-text-wrap">
+        <p class="chapter-text drop-cap">Dans les mauvaises années, quand la récolte est courte et que les prix montent au marché, on mange moins. C'est simple comme ça. Les adultes font semblant de ne pas avoir faim pour laisser aux enfants. Les enfants font semblant de ne pas voir que leurs parents maigrissent. C'est un mensonge qu'on s'offre mutuellement et qui permet de survivre à l'hiver.</p>
+        <p class="chapter-text">Les orphelins de Shiganshina vivent dans la rue ou dans les hospices de la ville — des bâtiments sombres où on leur donne juste assez pour qu'ils restent en vie. Certains travaillent dès l'âge de sept ou huit ans, porteurs d'eau, cireurs, coursiers. Personne ne trouve ça anormal. <span class="myth">C'est le prix de vivre près des murs.</span></p>
+        <div class="pull-quote">
+          <p>« Mon fils avait neuf ans quand il a commencé à travailler au port. J'aurais voulu lui offrir une enfance. Je lui ai offert ce que je pouvais. »</p>
+          <cite>— Témoignage d'une mère de Shiganshina</cite>
+        </div>
+        <p class="chapter-text">La classe aisée existe aussi dans le district. Les marchands qui font le commerce avec les districts intérieurs, les artisans qui ont réussi à se faire un nom. Eux, ils habitent dans les rues pavées proprement, près de la place centrale. Leurs enfants vont à l'école. Ils regardent rarement dans notre direction. Et nous, on apprend très tôt que certaines rues ne sont pas pour nous.</p>
+      </div>
+    </div>
+
+    <div class="seal-divider"><span>⚜</span></div>
+
+    <!-- POLICE MILITAIRE -->
+    <div class="chapter">
+      <div class="chapter-header">
+        <div class="chapter-num">IV</div>
+        <div class="chapter-title-wrap">
+          <span class="chapter-label">La Corruption</span>
+          <h3 class="chapter-title">La <span>Police Militaire</span></h3>
+        </div>
+      </div>
+      <div class="chapter-text-wrap">
+        <p class="chapter-text drop-cap">On nous dit que la <span class="name">Police Militaire</span> est là pour nous protéger. C'est ce qu'on nous enseigne à l'école, c'est ce que les affiches sur les murs proclament. La réalité dans les ruelles de Shiganshina, c'est autre chose. Les hommes en uniforme blanc passent dans le quartier bas et tout le monde rentre chez soi. Pas par respect. Par peur.</p>
+        <p class="chapter-text">Les bavures, ici, on les appelle pas comme ça. On les appelle "incidents". Un homme qui refuse de payer la taxe informelle qu'un soldat réclame en plus de ce que dit la loi — incident. Un gamin qui a l'air suspect parce qu'il courrait dans la mauvaise rue au mauvais moment — incident. Une famille expulsée de sa maison parce qu'un officier a décidé qu'il voulait cet emplacement pour un entrepôt — incident. <span class="myth">Les incidents s'accumulent. La justice, elle, ne vient jamais.</span></p>
+        <div class="pull-quote">
+          <p>« J'ai vu deux soldats rouer de coups un vieillard qui n'avait rien fait. Personne n'a bougé. Moi non plus. Et j'ai honte de ça depuis ce jour. »</p>
+          <cite>— Habitant du quartier bas, Shiganshina</cite>
+        </div>
+        <p class="chapter-text">Les meilleurs éléments des corps militaires vont à la Police Militaire — c'est ce qu'on dit. Ce que ça signifie en pratique, c'est que les plus ambitieux, ceux qui veulent une carrière confortable loin des titans, atterrissent là. Certains sont honnêtes. Certains font leur travail correctement. Mais le système les protège tous, bons et mauvais, et c'est ça le vrai problème.</p>
+        <p class="chapter-text">Porter plainte contre un soldat à Shiganshina ? J'en connais un qui l'a fait. On ne l'a plus revu pendant trois semaines. Quand il est revenu, il ne parlait plus de sa plainte.</p>
+      </div>
+    </div>
+
+    <div class="seal-divider"><span>⚜</span></div>
+
+    <!-- VIE SOCIALE -->
+    <div class="chapter">
+      <div class="chapter-header">
+        <div class="chapter-num">V</div>
+        <div class="chapter-title-wrap">
+          <span class="chapter-label">Ce qui nous tient debout</span>
+          <h3 class="chapter-title">La <span>Solidarité des Petits</span></h3>
+        </div>
+      </div>
+      <div class="chapter-text-wrap">
+        <p class="chapter-text drop-cap">Mais Shiganshina c'est pas que la misère et la peur. C'est aussi les voisins qui partagent leur soupe quand t'as plus rien. C'est les enfants qui jouent dans les ruelles jusqu'à ce que la nuit les force à rentrer. C'est les vieux qui racontent des histoires au coin des rues, des histoires dont personne ne sait si elles sont vraies mais qui font rêver. C'est le marché du dimanche matin où pour quelques heures tout le monde se retrouve et parle et rit.</p>
+        <p class="chapter-text">Il y a une vraie communauté à Shiganshina. Les gens se connaissent. Ils se surveillent les uns les autres — pas dans le mauvais sens, dans le sens où si quelqu'un est malade ses voisins s'en occupent. Si une famille perd son père, le quartier cotise pour les enfants. <span class="myth">La pauvreté nous a appris à nous serrer les coudes parce que personne d'autre ne le ferait à notre place.</span></p>
+        <p class="chapter-text">C'est ça aussi, Shiganshina. C'est pas juste un endroit où on souffre. C'est un endroit où on vit. Vraiment. Et les gens qui en viennent, même ceux qui s'en sont échappés, ils y repensent avec quelque chose qui ressemble à de l'amour.</p>
+      </div>
+    </div>
+
+    <div class="seal-divider"><span>⚜</span></div>
+
+    <!-- CHRONOLOGIE -->
+    <div class="chapter">
+      <div class="chapter-header">
+        <div class="chapter-num">VI</div>
+        <div class="chapter-title-wrap">
+          <span class="chapter-label">Ce que tout le monde sait</span>
+          <h3 class="chapter-title">La Vie <span>Sous les Murs</span></h3>
+        </div>
+      </div>
+      <div class="timeline">
+        <div class="timeline-item">
+          <span class="timeline-era">Chaque matin</span>
+          <div class="timeline-title">Le travail avant l'aube</div>
+          <p class="timeline-desc">Les ouvriers, les paysans, les porteurs — ils sont debout bien avant que le soleil se lève. Les marchés s'ouvrent tôt. Les chantiers aussi. Ceux qui arrivent en retard perdent leur place à la journée.</p>
+        </div>
+        <div class="timeline-item">
+          <span class="timeline-era">La saison des impôts</span>
+          <div class="timeline-title">Le moment que tout le monde redoute</div>
+          <p class="timeline-desc">Deux fois par an, les collecteurs passent dans les quartiers. Les taux officiels sont déjà lourds pour les familles modestes. Mais certains collecteurs ajoutent leurs propres frais. Et si tu discutes, un soldat est toujours dans les environs.</p>
+        </div>
+        <div class="timeline-item">
+          <span class="timeline-era">Les nuits de pluie</span>
+          <div class="timeline-title">Les sans-abri du district</div>
+          <p class="timeline-desc">Sous les avancées de toit, dans les recoins des ruelles, ceux qui n'ont plus de logis dorment comme ils peuvent. La ville ne leur offre rien. Quelques familles leur laissent de la nourriture devant leur porte. C'est tout ce que le système leur accorde.</p>
+        </div>
+        <div class="timeline-item">
+          <span class="timeline-era">Les années de récolte maigre</span>
+          <div class="timeline-title">La famine silencieuse</div>
+          <p class="timeline-desc">On n'appelle pas ça une famine. Les autorités n'emploient jamais ce mot. On dit "période de tension sur les approvisionnements". Dans les ruelles, les enfants maigrissent. Les anciens meurent plus tôt. Et personne ne tient de statistiques sur ça.</p>
+        </div>
+    </div>
+
+    <div class="seal-divider"><span>⚜</span></div>
+
+    <!-- CONCLUSION -->
+    <div class="chapter">
+      <div class="chapter-header">
+        <div class="chapter-num">VII</div>
+        <div class="chapter-title-wrap">
+          <span class="chapter-label">Ce que j'ai compris</span>
+          <h3 class="chapter-title">Les Murs <span>ne Suffisent Pas</span></h3>
+        </div>
+      </div>
+      <div class="chapter-text-wrap">
+        <p class="chapter-text drop-cap">Les murs protègent des titans. C'est vrai. Mais ils ne protègent pas de l'injustice. Ils ne protègent pas de la faim quand les récoltes sont mauvaises. Ils ne protègent pas des soldats qui abusent de leur uniforme. Ils ne protègent pas des enfants qui grandissent sans avenir parce qu'ils sont nés du mauvais côté de la ville.</p>
+        <p class="chapter-text">J'ai grandi à Shiganshina en croyant que si les titans n'existaient pas, tout irait bien. Que les murs étaient le seul vrai problème. En grandissant j'ai compris que ce n'était pas si simple. <span class="myth">Les titans sont dehors. Mais certains ennemis portent un uniforme et ils sont déjà à l'intérieur.</span></p>
+        <div class="pull-quote">
+          <p>« On nous dit de craindre les titans. Mais les titans au moins, tu les vois venir. »</p>
+          <cite>— Un habitant de Shiganshina</cite>
+        </div>
+        <p class="chapter-text">Alors quand les jeunes de mon quartier choisissent de s'engager dans le <span class="name">Corps d'Exploration</span> — d'aller se battre au-delà des murs plutôt que de servir dans la Police Militaire ou rester à végéter — je les comprends. Pas parce qu'ils ont envie de mourir. Parce qu'à l'intérieur des murs, pour des gens comme nous, <span class="myth">il n'y a pas grand chose qui vaille vraiment la peine de rester.</span></p>
+      </div>
+    </div>
+
+    </div><!-- /content -->
+
+  <!-- SCROLL BOTTOM -->
+  <div class="scroll-bottom">
+    <span class="scroll-bottom-text">✦ Fin du Premier Livre des Chroniques · Ce manuscrit fut copié sous la supervision du Grand Archiviste de Sina ✦</span>
+    <div class="hero-divider" style="opacity:0.5;"><span>✦</span></div>
+    <span class="scroll-seal">Paradis Æterna</span>
+    <div class="wax-seal" style="margin:1.5rem auto 0.5rem;">⚜</div>
+    <p style="font-family:'Cinzel',serif;font-size:0.55rem;letter-spacing:4px;color:var(--red);opacity:0.6;margin-top:0.5rem;font-style:italic;">— par Manatsu, Scribe du Corps d'Exploration —</p>
+  </div>
+
+  <!-- BOTTOM WORN EDGE -->
+  <svg viewBox="0 0 960 40" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:40px;margin-top:-2px;display:block;">
+    <path d="M0,0 C80,12 160,2 240,10 C320,18 400,5 480,12 C560,20 640,7 720,14 C800,22 880,8 960,16 L960,40 L0,40 Z" fill="#0d0800"/>
+  </svg>
+
+</div><!-- /parchment-body -->
+</div><!-- /outer-frame -->
+
+<script>
+// DUST / AMBIENT PARTICLES
+const canvas = document.getElementById('dust-canvas');
+const ctx = canvas.getContext('2d');
+let W, H;
+function resize(){ W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+function rand(a,b){ return Math.random()*(b-a)+a; }
+
+class DustMote {
+  constructor(){ this.reset(true); }
+  reset(init){
+    this.x=rand(0,W); this.y=init?rand(0,H):H+5;
+    this.size=rand(0.3,1.2);
+    this.speedY=rand(-0.3,-0.06); this.speedX=rand(-0.1,0.1);
+    this.opacity=rand(0.05,0.2); this.life=rand(0.5,1);
+    this.decay=rand(0.0003,0.0015);
+    this.hue=rand(35,50);
+  }
+  update(){
+    this.x+=this.speedX+Math.sin(this.y*0.01)*0.08;
+    this.y+=this.speedY; this.life-=this.decay;
+    if(this.y<-5||this.life<=0) this.reset(false);
+  }
+  draw(){
+    ctx.beginPath(); ctx.arc(this.x,this.y,this.size,0,Math.PI*2);
+    ctx.fillStyle=`hsla(${this.hue},60%,70%,${this.opacity*this.life})`; ctx.fill();
+  }
+}
+
+const motes = Array.from({length:120},()=>new DustMote());
+
+function animate(){
+  ctx.clearRect(0,0,W,H);
+  motes.forEach(m=>{m.update();m.draw();});
+  requestAnimationFrame(animate);
+}
+animate();
+
+// SCROLL REVEAL
+const chapters = document.querySelectorAll('.chapter');
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:0.06});
+chapters.forEach(c=>obs.observe(c));
+</script>
+</body>
+</html>
